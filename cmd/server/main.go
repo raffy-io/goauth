@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"errors"
-	"fmt"
 	"io/fs"
 	"log/slog"
 	"net/http"
@@ -22,7 +21,10 @@ import (
 	"github.com/joho/godotenv"
 	"github.com/raffy-io/goauth"
 	"github.com/raffy-io/goauth/internal/auth"
+	"github.com/raffy-io/goauth/internal/dashboard"
 	"github.com/raffy-io/goauth/internal/db"
+	"github.com/raffy-io/goauth/internal/layout"
+	mdl "github.com/raffy-io/goauth/internal/middleware"
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/google"
 )
@@ -34,15 +36,13 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
-	// oAuth
-	clientID := os.Getenv("CLIENT_ID")
-	clientSecret := os.Getenv("CLIENT_SECRET")
-	baseURL := os.Getenv("APP_BASE_URL")
-
-	oauthConf, err := loadOauthConfig(clientID, clientSecret, baseURL)
-	if err != nil {
-		slog.Error("Incomplete oauth config")
-		os.Exit(1)
+	// OAuth2 Config
+	googleOAuth := &oauth2.Config{
+		ClientID:     os.Getenv("GOOGLE_CLIENT_ID"),
+		ClientSecret: os.Getenv("GOOGLE_CLIENT_SECRET"),
+		RedirectURL:  "http://localhost:8080/auth/google/callback", 
+		Scopes:       []string{"openid", "email", "profile"},
+		Endpoint:     google.Endpoint,
 	}
 
 	// Database
@@ -84,14 +84,38 @@ func main() {
 	}
 	r.Handle("/static/*", http.StripPrefix("/static/", http.FileServer(http.FS(staticFS))))
 
-	// Routes
+	// Public routes
 	r.Group(func(r chi.Router) {
 		cop := http.NewCrossOriginProtection() // CSRF protection
 		r.Use(cop.Handler)
 		configureRateLimiter(r) // Rate limiter
 		r.Use(sessionManager.LoadAndSave)
 
-		r.Mount("/auth", auth.AuthRoutes(queries, sessionManager, oauthConf))
+		r.Get("/",func(w http.ResponseWriter, r *http.Request) {
+			http.Redirect(w,r,"/dashboard",http.StatusTemporaryRedirect)
+		})
+		r.Mount("/auth", auth.AuthRoutes(queries, sessionManager, googleOAuth))
+	})
+
+	// Protected routes
+	authMW := &mdl.Auth{
+		Sessions:  sessionManager,
+		LoginPath: "/auth/login",
+		HomePath:  "/dashboard",
+	}
+	r.Group(func(r chi.Router) {
+		r.Use(sessionManager.LoadAndSave)
+		r.Use(authMW.RequireAuth)
+		r.Get("/dashboard", func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			component := dashboard.Dashboard()
+			layout := layout.BaseLayout("Welcome",component)
+			if err := layout.Render(ctx,w);err != nil {
+				http.Error(w,"Failed to render template",http.StatusInternalServerError)
+				return
+			}
+
+		})
 	})
 
 	port := os.Getenv("PORT")
@@ -158,24 +182,4 @@ func configureRateLimiter(r chi.Router) {
 	}
 
 	r.Use(httprate.LimitBy(100, time.Minute, clientIPKey))
-}
-
-func loadOauthConfig(id, secret, url string) (*oauth2.Config, error) {
-	// Allow non-auth routes to run while OAuth env vars are not set yet.
-	if id == "" && secret == "" && url == "" {
-		return nil, nil
-	}
-
-	if id == "" || secret == "" || url == "" {
-		return nil, fmt.Errorf("incomplete oauth config: set CLIENT_ID, CLIENT_SECRET, and APP_BASE_URL")
-	}
-
-	return &oauth2.Config{
-		ClientID:     id,
-		ClientSecret: secret,
-		RedirectURL:  url + "/auth/callback",
-		Scopes:       []string{"email", "profile"},
-		Endpoint:     google.Endpoint,
-	}, nil
-
 }

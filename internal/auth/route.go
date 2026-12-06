@@ -11,12 +11,14 @@ import (
 
 func AuthRoutes(queries *db.Queries, session *scs.SessionManager, config *oauth2.Config) http.Handler {
 	r := chi.NewRouter()
-	s := NewAuthService(queries)
-	h := NewAuthHandler(session, s, config)
+	s := NewAuthService(queries, config)
+	h := NewAuthHandler(session, s)
 
-	r.Get("/login", h.loginHandler)
-	r.Get("/oauth", h.oauthHandler)
-	r.Get("/callback", h.oauthCallbackHandler)
-	r.Delete("/logout", h.logoutHandler)
+	
+	r.Get("/login",h.ServeLogin)
+	r.Get("/google/login", h.LoginGoogle)
+	r.Get("/google/callback", h.CallbackGoogle)
+	r.Delete("/logout", h.Logout)
+
 	return r
 }

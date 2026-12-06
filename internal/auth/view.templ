@@ -2,11 +2,7 @@ package auth
 
 templ UserLogin() {
 	<section>
-		<div>
-			<a
-				href="/auth/oauth"
-				class="capitalize"
-			>continue with google</a>
-		</div>
+		<h1 class="text-6xl font-black">continue with google</h1>
+		<a href="/auth/google/login" hx-boost="false" class="capitalize">google login</a>
 	</section>
 }

@@ -18,4 +18,4 @@ ON CONFLICT (google_id) DO UPDATE SET
     name = EXCLUDED.name,
     picture_url = EXCLUDED.picture_url,
     updated_at = NOW()
-RETURNING id, google_id, email, name, picture_url, role;
+RETURNING *;

@@ -31,7 +31,7 @@ ON CONFLICT (google_id) DO UPDATE SET
     name = EXCLUDED.name,
     picture_url = EXCLUDED.picture_url,
     updated_at = NOW()
-RETURNING id, google_id, email, name, picture_url, role
+RETURNING id, google_id, email, name, picture_url, password_hash, role, created_at, updated_at
 `
 
 type UpsertOAuthUserParams struct {
@@ -41,30 +41,24 @@ type UpsertOAuthUserParams struct {
 	PictureUrl string
 }
 
-type UpsertOAuthUserRow struct {
-	ID         int64
-	GoogleID   pgtype.Text
-	Email      string
-	Name       string
-	PictureUrl string
-	Role       string
-}
-
-func (q *Queries) UpsertOAuthUser(ctx context.Context, arg UpsertOAuthUserParams) (UpsertOAuthUserRow, error) {
+func (q *Queries) UpsertOAuthUser(ctx context.Context, arg UpsertOAuthUserParams) (User, error) {
 	row := q.db.QueryRow(ctx, upsertOAuthUser,
 		arg.GoogleID,
 		arg.Email,
 		arg.Name,
 		arg.PictureUrl,
 	)
-	var i UpsertOAuthUserRow
+	var i User
 	err := row.Scan(
 		&i.ID,
 		&i.GoogleID,
 		&i.Email,
 		&i.Name,
 		&i.PictureUrl,
+		&i.PasswordHash,
 		&i.Role,
+		&i.CreatedAt,
+		&i.UpdatedAt,
 	)
 	return i, err
 }

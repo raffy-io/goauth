@@ -26,7 +26,7 @@ func UserLogin() templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section><div><a href=\"/auth/oauth\" class=\"capitalize\">continue with google</a></div></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section><h1 class=\"text-6xl font-black\">continue with google</h1><a href=\"/auth/google/login\" hx-boost=\"false\" class=\"capitalize\">google login</a></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
