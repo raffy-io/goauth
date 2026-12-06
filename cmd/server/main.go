@@ -3,6 +3,8 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
+	"io/fs"
 	"log/slog"
 	"net/http"
 	"os"
@@ -18,6 +20,11 @@ import (
 	"github.com/go-chi/httprate"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/joho/godotenv"
+	"github.com/raffy-io/goauth"
+	"github.com/raffy-io/goauth/internal/auth"
+	"github.com/raffy-io/goauth/internal/db"
+	"golang.org/x/oauth2"
+	"golang.org/x/oauth2/google"
 )
 
 func main() {
@@ -26,6 +33,17 @@ func main() {
 	// Create context that listens for the interrupt signal
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
+
+	// oAuth
+	clientID := os.Getenv("CLIENT_ID")
+	clientSecret := os.Getenv("CLIENT_SECRET")
+	baseURL := os.Getenv("APP_BASE_URL")
+
+	oauthConf, err := loadOauthConfig(clientID, clientSecret, baseURL)
+	if err != nil {
+		slog.Error("Incomplete oauth config")
+		os.Exit(1)
+	}
 
 	// Database
 	dbURL := os.Getenv("DB_URL")
@@ -46,6 +64,8 @@ func main() {
 		os.Exit(1)
 	}
 
+	queries := db.New(pool)
+
 	// Sessions
 	isProduction := os.Getenv("APP_ENV") == "production"
 	store := pgxstore.NewWithCleanupInterval(pool, 5*time.Minute)
@@ -53,12 +73,26 @@ func main() {
 
 	sessionManager := newSessionManager(store, isProduction)
 
-	// Middlewares
+	// Routes setup
 	r := chi.NewRouter()
-	cop := http.NewCrossOriginProtection() // CSRF protection
-	r.Use(cop.Handler)
-	configureRateLimiter(r) // Rate limiter
-	r.Use(sessionManager.LoadAndSave)
+
+	// 1. Static assets
+	staticFS, err := fs.Sub(goauth.EmbeddedAssets, "static")
+	if err != nil {
+		slog.Error("cant find static assets", "error", err)
+		os.Exit(1)
+	}
+	r.Handle("/static/*", http.StripPrefix("/static/", http.FileServer(http.FS(staticFS))))
+
+	// Routes
+	r.Group(func(r chi.Router) {
+		cop := http.NewCrossOriginProtection() // CSRF protection
+		r.Use(cop.Handler)
+		configureRateLimiter(r) // Rate limiter
+		r.Use(sessionManager.LoadAndSave)
+
+		r.Mount("/auth", auth.AuthRoutes(queries, sessionManager, oauthConf))
+	})
 
 	port := os.Getenv("PORT")
 	if port == "" {
@@ -124,4 +158,24 @@ func configureRateLimiter(r chi.Router) {
 	}
 
 	r.Use(httprate.LimitBy(100, time.Minute, clientIPKey))
+}
+
+func loadOauthConfig(id, secret, url string) (*oauth2.Config, error) {
+	// Allow non-auth routes to run while OAuth env vars are not set yet.
+	if id == "" && secret == "" && url == "" {
+		return nil, nil
+	}
+
+	if id == "" || secret == "" || url == "" {
+		return nil, fmt.Errorf("incomplete oauth config: set CLIENT_ID, CLIENT_SECRET, and APP_BASE_URL")
+	}
+
+	return &oauth2.Config{
+		ClientID:     id,
+		ClientSecret: secret,
+		RedirectURL:  url + "/auth/callback",
+		Scopes:       []string{"email", "profile"},
+		Endpoint:     google.Endpoint,
+	}, nil
+
 }

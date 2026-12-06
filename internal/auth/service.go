@@ -1,8 +1,21 @@
 package auth
 
-import "golang.org/x/crypto/bcrypt"
+import (
+	"github.com/raffy-io/goauth/internal/db"
+	"golang.org/x/crypto/bcrypt"
+)
 
 const bcryptCost = 12
+
+type AuthService struct {
+	queries *db.Queries
+}
+
+func NewAuthService(queries *db.Queries) *AuthService {
+	return &AuthService{
+		queries: queries,
+	}
+}
 
 func HashPassword(password string) (string, error) {
 	hashedBytes, err := bcrypt.GenerateFromPassword([]byte(password), bcryptCost)

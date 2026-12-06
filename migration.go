@@ -1,4 +1,4 @@
-package crm // depends on you go mod init and it must be in root with static folder
+package goauth // depends on you go mod init and it must be in root with static folder
 
 import (
 	"context"
