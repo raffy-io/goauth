@@ -29,10 +29,10 @@ func NewAuthHandler(session *scs.SessionManager, service *AuthService) *AuthHand
 
 func (h *AuthHandler) ServeAdminLogin(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
+
 	form := NewAdminForm("", "")
 	component := AdminLogin(form)
-	layout := layout.BaseLayout("Admin Login", component)
-	if err := layout.Render(ctx, w); err != nil {
+	if err := component.Render(ctx, w); err != nil {
 		http.Error(w, "Failed to render template", http.StatusInternalServerError)
 		return
 	}
@@ -41,8 +41,11 @@ func (h *AuthHandler) ServeAdminLogin(w http.ResponseWriter, r *http.Request) {
 func (h *AuthHandler) ServeUserLogin(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 
+	userID := h.session.GetInt64(r.Context(), "user_id") // returns 0 if missing or no session data
+	loggedIn := userID > 0
+
 	component := UserLogin()
-	layout := layout.BaseLayout("Login", component)
+	layout := layout.BaseLayout("Login", component, loggedIn)
 	if err := layout.Render(ctx, w); err != nil {
 		http.Error(w, "Failed to render template", http.StatusInternalServerError)
 		return
@@ -94,7 +97,7 @@ func (h *AuthHandler) LoginAdmin(w http.ResponseWriter, r *http.Request) {
 	h.session.Put(ctx, "role", user.Role)
 
 	// 5. Send HX-Redirect header for HTMX clients
-	w.Header().Set("HX-Redirect", "/dashboard")
+	w.Header().Set("HX-Redirect", "/admin/dashboard")
 	w.WriteHeader(http.StatusOK)
 }
 
@@ -145,7 +148,7 @@ func (h *AuthHandler) CallbackGoogle(w http.ResponseWriter, r *http.Request) {
 	// Store user.ID (e.g., int64 or string UUID) in scs
 	h.session.Put(ctx, sessionUserID, user.ID)
 
-	http.Redirect(w, r, "/dashboard", http.StatusSeeOther)
+	http.Redirect(w, r, "/user/dashboard", http.StatusSeeOther)
 }
 
 func (h *AuthHandler) Logout(w http.ResponseWriter, r *http.Request) {

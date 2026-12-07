@@ -1,6 +1,8 @@
 package layout
 
-templ BaseLayout(title string, contents templ.Component) {
+import "github.com/raffy-io/goauth/internal/component"
+
+templ BaseLayout(title string, contents templ.Component, loggedIn bool) {
 	<!DOCTYPE html>
 	<html lang="en">
 		<head>
@@ -14,6 +16,9 @@ templ BaseLayout(title string, contents templ.Component) {
 			<script src="/static/js/main.js" defer></script>
 		</head>
 		<body hx-boost="true">
+			<header>
+				@component.Navbar(loggedIn)
+			</header>
 			<main>
 				@contents
 			</main>

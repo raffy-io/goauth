@@ -1,6 +1,20 @@
 package auth
 
 templ AdminLogin(form *AdminForm) {
+	<!DOCTYPE html>
+	<html lang="en">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			<title>Admin Login</title>
+			<link rel="stylesheet" href="/static/css/main.css"/>
+			<script src="/static/js/alpine-intersect.min.js" defer></script>
+			<script src="/static/js/alpine-core.min.js" defer></script>
+			<script src="/static/js/htmx.min.js" defer></script>
+			<script src="/static/js/main.js" defer></script>
+		</head>
+		<body></body>
+	</html>
 	<section class="flex items-center justify-center w-full px-4 min-h-dvh">
 		@AdminLoginForm(form)
 	</section>

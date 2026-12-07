@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"context"
 	"log/slog"
 	"net/http"
 
@@ -44,4 +45,9 @@ func redirect(w http.ResponseWriter, r *http.Request, path string) {
 		return
 	}
 	http.Redirect(w, r, path, http.StatusSeeOther)
+}
+
+func UserIDFromContext(ctx context.Context) (int64, bool) {
+	id, ok := ctx.Value("user_id").(int64)
+	return id, ok && id > 0
 }

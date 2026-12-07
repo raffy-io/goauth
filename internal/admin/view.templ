@@ -1,0 +1,59 @@
+package admin
+
+import "github.com/raffy-io/goauth/internal/db"
+
+templ AdminDashboard(title string, user db.User) {
+	<!DOCTYPE html>
+	<html lang="en">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			<title>Document</title>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			<title>{ title }</title>
+			<link rel="stylesheet" href="/static/css/main.css"/>
+			<script src="/static/js/alpine-intersect.min.js" defer></script>
+			<script src="/static/js/alpine-core.min.js" defer></script>
+			<script src="/static/js/htmx.min.js" defer></script>
+			<script src="/static/js/main.js" defer></script>
+		</head>
+		<body hx-boost="true">
+			<header>
+				@AdminNav()
+			</header>
+			<main>
+				<section class="flex flex-col items-center justify-center w-full min-h-dvh p-5">
+					<h2 class="capitalize font-semibold text-4xl mb-2">Welcome { user.Name }</h2>
+				</section>
+			</main>
+		</body>
+	</html>
+}
+
+templ AdminNav() {
+	<nav class="fixed top-0 w-full p-5 flex items-end justify-between shadow-lg">
+		<img
+			src="https://upload.wikimedia.org/wikipedia/commons/8/89/Portrait_Placeholder.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original"
+			alt="profile picture"
+			class="h-10 w-10 rounded-full shadow-2xl"
+		/>
+		<ul class="capitalize flex items-end gap-4 text-gray-600">
+			<li>
+				<a href="#">dashboard</a>
+			</li>
+			<li>
+				<a href="#">pages</a>
+			</li>
+			<li>
+				<a href="#">profile</a>
+			</li>
+		</ul>
+		<form hx-delete="/auth/logout">
+			<button
+				type="submit"
+				class="capitalize text-xs px-5 py-1 cursor-pointer rounded-md bg-gray-600 text-white transition hover:bg-gray-700"
+			>logout</button>
+		</form>
+	</nav>
+}

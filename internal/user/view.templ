@@ -1,0 +1,9 @@
+package user
+
+import "github.com/raffy-io/goauth/internal/db"
+
+templ UserDashboard(user db.User) {
+	<section class="flex flex-col items-center justify-center w-full px-4 min-h-dvh">
+		<h1>Welcome { user.Name }</h1>
+	</section>
+}

@@ -21,11 +21,11 @@ import (
 	"github.com/jackc/pgx/v5/stdlib"
 	"github.com/joho/godotenv"
 	"github.com/raffy-io/goauth"
+	"github.com/raffy-io/goauth/internal/admin"
 	"github.com/raffy-io/goauth/internal/auth"
-	"github.com/raffy-io/goauth/internal/dashboard"
 	"github.com/raffy-io/goauth/internal/db"
-	"github.com/raffy-io/goauth/internal/layout"
 	mdl "github.com/raffy-io/goauth/internal/middleware"
+	"github.com/raffy-io/goauth/internal/user"
 	"golang.org/x/oauth2"
 	"golang.org/x/oauth2/google"
 )
@@ -118,22 +118,19 @@ func main() {
 		authMW := &mdl.Auth{
 			Sessions:  sessionManager,
 			LoginPath: "/auth/login",
-			HomePath:  "/dashboard",
+			HomePath:  "/user",
 		}
-		r.Group(func(r chi.Router) {
-			r.Use(sessionManager.LoadAndSave)
-			r.Use(authMW.RequireAuth)
-			r.Get("/dashboard", func(w http.ResponseWriter, r *http.Request) {
-				ctx := r.Context()
-				component := dashboard.Dashboard()
-				layout := layout.BaseLayout("Welcome", component)
-				if err := layout.Render(ctx, w); err != nil {
-					http.Error(w, "Failed to render template", http.StatusInternalServerError)
-					return
-				}
 
+		r.Group(func(r chi.Router) {
+			r.Use(authMW.RequireAuth)
+			r.Mount("/user", user.UserDashboardRoutes(queries, sessionManager))
+
+			r.Group(func(r chi.Router) {
+				r.Use(authMW.RequireAdmin)
+				r.Mount("/admin", admin.AdminDashboardRoutes(queries, sessionManager))
 			})
 		})
+
 	})
 
 	port := os.Getenv("PORT")
