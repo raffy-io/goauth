@@ -37,7 +37,7 @@ func (h *UserHandler) ServeUserDashboard(w http.ResponseWriter, r *http.Request)
 	}
 
 	component := UserDashboard(user)
-	layout := layout.BaseLayout("Welcome", component, loggedIn)
+	layout := layout.BaseLayout("Welcome", component,loggedIn)
 	if err := layout.Render(ctx, w); err != nil {
 		http.Error(w, "Failed to render template", http.StatusInternalServerError)
 		return

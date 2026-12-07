@@ -26,6 +26,7 @@ func (h *AdminHandler) ServeAdminDashboard(w http.ResponseWriter, r *http.Reques
 		http.Error(w, "Unauthorized", http.StatusUnauthorized)
 		return
 	}
+	loggedIn := userID > 0
 
 	user, err := h.service.GetAdmin(ctx, userID)
 	if err != nil {
@@ -37,7 +38,7 @@ func (h *AdminHandler) ServeAdminDashboard(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	component := AdminDashboard("Welcome Admin", user)
+	component := AdminDashboard("Welcome Admin", user, loggedIn)
 	if err := component.Render(ctx, w); err != nil {
 		http.Error(w, "Failed to render template", http.StatusInternalServerError)
 		return

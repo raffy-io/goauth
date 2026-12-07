@@ -24,6 +24,7 @@ import (
 	"github.com/raffy-io/goauth/internal/admin"
 	"github.com/raffy-io/goauth/internal/auth"
 	"github.com/raffy-io/goauth/internal/db"
+	"github.com/raffy-io/goauth/internal/home"
 	mdl "github.com/raffy-io/goauth/internal/middleware"
 	"github.com/raffy-io/goauth/internal/user"
 	"golang.org/x/oauth2"
@@ -112,13 +113,18 @@ func main() {
 		configureRateLimiter(r) // Rate limiter
 		r.Use(sessionManager.LoadAndSave)
 
+		r.Get("/",func(w http.ResponseWriter, r *http.Request) {
+			http.Redirect(w,r,"/home",http.StatusTemporaryRedirect)
+		})
+
+		r.Mount("/home",home.HomepageRoutes(queries,sessionManager))
 		r.Mount("/auth", auth.AuthRoutes(queries, sessionManager, googleOAuth))
 
 		// Protected routes
 		authMW := &mdl.Auth{
 			Sessions:  sessionManager,
 			LoginPath: "/auth/login",
-			HomePath:  "/user",
+			HomePath:  "/",
 		}
 
 		r.Group(func(r chi.Router) {

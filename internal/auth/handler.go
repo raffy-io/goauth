@@ -159,7 +159,7 @@ func (h *AuthHandler) Logout(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// 5. Send HX-Redirect header for HTMX clients
-	w.Header().Set("HX-Redirect", "/auth/login")
+	w.Header().Set("HX-Redirect", "/")
 	w.WriteHeader(http.StatusOK)
 }
 
