@@ -1,8 +1,71 @@
 package auth
 
-templ UserLogin() {
-	<section>
-		<h1 class="text-6xl font-black">continue with google</h1>
-		<a href="/auth/google/login" hx-boost="false" class="capitalize">google login</a>
+templ AdminLogin(form *AdminForm) {
+	<section class="flex items-center justify-center w-full px-4 min-h-dvh">
+		@AdminLoginForm(form)
 	</section>
+}
+
+templ AdminLoginForm(form *AdminForm) {
+	<div id="admin-form-wrapper">
+		<form
+			id="admin-login-form"
+			hx-post="/auth/admin/login"
+			hx-target="#admin-form-wrapper"
+			hx-swap="outerHTML"
+			class="flex w-full flex-col max-w-96"
+		>
+			<h2 class="text-4xl font-medium text-gray-900">Sign in</h2>
+			<p class="mt-4 text-base text-gray-500/90">
+				Please enter email and password to access.
+			</p>
+			<div class="mt-10">
+				<label class="font-medium">Email</label>
+				<input
+					placeholder="Please enter your email"
+					class="mt-2 rounded-md ring ring-gray-200 focus:ring-2 focus:ring-indigo-600 outline-none px-3 py-3 w-full"
+					type="email"
+					name="email"
+					value={ form.Email }
+				/>
+				if msg := form.Errors["email"]; msg != "" {
+					<p class="text-xs text-red-500 pl-3">{ msg }</p>
+				}
+			</div>
+			<div class="mt-6">
+				<label class="font-medium">Password</label>
+				<input
+					placeholder="Please enter your password"
+					class="mt-2 rounded-md ring ring-gray-200 focus:ring-2 focus:ring-indigo-600 outline-none px-3 py-3 w-full"
+					type="password"
+					name="password"
+				/>
+				if msg := form.Errors["password"]; msg != "" {
+					<p class="text-xs text-red-500 pl-3">{ msg }</p>
+				}
+			</div>
+			<button
+				type="submit"
+				class="mt-8 py-3 w-full cursor-pointer rounded-md bg-gray-600 text-white transition hover:bg-gray-700"
+			>
+				Login
+			</button>
+		</form>
+	</div>
+}
+
+templ UserLogin() {
+	<section class="flex items-center justify-center w-full px-4 min-h-dvh">
+		@UserLoginForm()
+	</section>
+}
+
+templ UserLoginForm() {
+	<div
+		class="flex flex-col items-center justify-center"
+	>
+		<h1 class="font-semibold text-4xl capitalize">Welcome back</h1>
+		<p class="mb-4 text-gray-500 text-xs capitalize">please sign in with google account</p>
+		<a href="/auth/google/login" hx-boost="false" class="flex items-center justify-center capitalize py-3 px-6 w-full cursor-pointer rounded-md bg-gray-600 text-white transition hover:bg-gray-700">continue with google</a>
+	</div>
 }

@@ -19,3 +19,7 @@ ON CONFLICT (google_id) DO UPDATE SET
     picture_url = EXCLUDED.picture_url,
     updated_at = NOW()
 RETURNING *;
+
+-- name: GetUserByEmail :one
+SELECT * FROM users
+WHERE email = $1;

@@ -3,8 +3,10 @@ package auth
 import (
 	"context"
 	"crypto/rand"
+	"database/sql"
 	"encoding/base64"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 
@@ -15,6 +17,8 @@ import (
 )
 
 const bcryptCost = 12
+
+var ErrInvalidCredentials = errors.New("invalid email or password")
 
 type GoogleUser struct {
 	ID      string `json:"id"`
@@ -35,6 +39,28 @@ func NewAuthService(queries *db.Queries, oauthConfig *oauth2.Config) *AuthServic
 	}
 }
 
+// Admin login
+func (s *AuthService) ProcessAdminLogin(ctx context.Context, email, password string) (db.User, error) {
+	user, err := s.queries.GetUserByEmail(ctx, email)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return db.User{}, ErrInvalidCredentials
+		}
+		return db.User{}, err
+	}
+
+	passwordHash := pgtype.Text{
+		String: user.PasswordHash.String,
+		Valid:  user.PasswordHash.String != "",
+	}
+
+	if !CheckPassword(password, passwordHash.String) {
+		return db.User{}, ErrInvalidCredentials
+	}
+	return user, nil
+}
+
+// Google login
 func (s *AuthService) GenerateState() (string, error) {
 	b := make([]byte, 32)
 	if _, err := rand.Read(b); err != nil {
@@ -42,8 +68,9 @@ func (s *AuthService) GenerateState() (string, error) {
 	}
 	return base64.URLEncoding.EncodeToString(b), nil
 }
+
 func (s *AuthService) AuthCodeURL(state string) string {
-	return s.oauthConfig.AuthCodeURL(state,oauth2.SetAuthURLParam("prompt", "select_account"))
+	return s.oauthConfig.AuthCodeURL(state, oauth2.SetAuthURLParam("prompt", "select_account"))
 }
 
 func (s *AuthService) AuthenticateGoogleUser(ctx context.Context, code string) (db.User, error) {

@@ -18,6 +18,7 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/httprate"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/jackc/pgx/v5/stdlib"
 	"github.com/joho/godotenv"
 	"github.com/raffy-io/goauth"
 	"github.com/raffy-io/goauth/internal/auth"
@@ -40,7 +41,7 @@ func main() {
 	googleOAuth := &oauth2.Config{
 		ClientID:     os.Getenv("GOOGLE_CLIENT_ID"),
 		ClientSecret: os.Getenv("GOOGLE_CLIENT_SECRET"),
-		RedirectURL:  "http://localhost:8080/auth/google/callback", 
+		RedirectURL:  os.Getenv("GOOGLE_REDIRECT_URL"),
 		Scopes:       []string{"openid", "email", "profile"},
 		Endpoint:     google.Endpoint,
 	}
@@ -62,6 +63,26 @@ func main() {
 	if err := pool.Ping(ctx); err != nil {
 		slog.Error("Failed to connect to database", "err", err)
 		os.Exit(1)
+	}
+
+	// Run migrations
+	sqlDB := stdlib.OpenDBFromPool(pool)
+
+	if err := goauth.RunMigrations(ctx, sqlDB); err != nil {
+		_ = sqlDB.Close()
+		slog.Error("failed to run migrations", "err", err)
+		return
+	}
+
+	if err := goauth.SeedInitialAdmin(ctx, sqlDB); err != nil {
+		_ = sqlDB.Close()
+		slog.Error("failed to seed admin", "err", err)
+		return
+	}
+
+	if err := sqlDB.Close(); err != nil {
+		slog.Error("failed to close migration db wrapper", "err", err)
+		return
 	}
 
 	queries := db.New(pool)
@@ -91,30 +112,27 @@ func main() {
 		configureRateLimiter(r) // Rate limiter
 		r.Use(sessionManager.LoadAndSave)
 
-		r.Get("/",func(w http.ResponseWriter, r *http.Request) {
-			http.Redirect(w,r,"/dashboard",http.StatusTemporaryRedirect)
-		})
 		r.Mount("/auth", auth.AuthRoutes(queries, sessionManager, googleOAuth))
-	})
 
-	// Protected routes
-	authMW := &mdl.Auth{
-		Sessions:  sessionManager,
-		LoginPath: "/auth/login",
-		HomePath:  "/dashboard",
-	}
-	r.Group(func(r chi.Router) {
-		r.Use(sessionManager.LoadAndSave)
-		r.Use(authMW.RequireAuth)
-		r.Get("/dashboard", func(w http.ResponseWriter, r *http.Request) {
-			ctx := r.Context()
-			component := dashboard.Dashboard()
-			layout := layout.BaseLayout("Welcome",component)
-			if err := layout.Render(ctx,w);err != nil {
-				http.Error(w,"Failed to render template",http.StatusInternalServerError)
-				return
-			}
+		// Protected routes
+		authMW := &mdl.Auth{
+			Sessions:  sessionManager,
+			LoginPath: "/auth/login",
+			HomePath:  "/dashboard",
+		}
+		r.Group(func(r chi.Router) {
+			r.Use(sessionManager.LoadAndSave)
+			r.Use(authMW.RequireAuth)
+			r.Get("/dashboard", func(w http.ResponseWriter, r *http.Request) {
+				ctx := r.Context()
+				component := dashboard.Dashboard()
+				layout := layout.BaseLayout("Welcome", component)
+				if err := layout.Render(ctx, w); err != nil {
+					http.Error(w, "Failed to render template", http.StatusInternalServerError)
+					return
+				}
 
+			})
 		})
 	})
 

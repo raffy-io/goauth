@@ -14,11 +14,13 @@ func AuthRoutes(queries *db.Queries, session *scs.SessionManager, config *oauth2
 	s := NewAuthService(queries, config)
 	h := NewAuthHandler(session, s)
 
-	
-	r.Get("/login",h.ServeLogin)
+	r.Get("/login", h.ServeUserLogin)
 	r.Get("/google/login", h.LoginGoogle)
 	r.Get("/google/callback", h.CallbackGoogle)
 	r.Delete("/logout", h.Logout)
+
+	r.Get("/admin/login", h.ServeAdminLogin)
+	r.Post("/admin/login", h.LoginAdmin)
 
 	return r
 }

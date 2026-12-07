@@ -1,6 +1,8 @@
 package auth
 
 import (
+	"encoding/json"
+	"errors"
 	"log/slog"
 	"net/http"
 
@@ -25,14 +27,75 @@ func NewAuthHandler(session *scs.SessionManager, service *AuthService) *AuthHand
 	}
 }
 
-func(h *AuthHandler) ServeLogin(w http.ResponseWriter, r *http.Request){
+func (h *AuthHandler) ServeAdminLogin(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
-	component := UserLogin()
-	layout := layout.BaseLayout("Login",component)
-	if err := layout.Render(ctx,w); err != nil{
-		http.Error(w,"Failed to render template",http.StatusInternalServerError)
+	form := NewAdminForm("", "")
+	component := AdminLogin(form)
+	layout := layout.BaseLayout("Admin Login", component)
+	if err := layout.Render(ctx, w); err != nil {
+		http.Error(w, "Failed to render template", http.StatusInternalServerError)
 		return
 	}
+}
+
+func (h *AuthHandler) ServeUserLogin(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+
+	component := UserLogin()
+	layout := layout.BaseLayout("Login", component)
+	if err := layout.Render(ctx, w); err != nil {
+		http.Error(w, "Failed to render template", http.StatusInternalServerError)
+		return
+	}
+}
+
+func (h *AuthHandler) LoginAdmin(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+
+	form := NewAdminForm(r.PostFormValue("email"), r.PostFormValue("password"))
+	form.Validate()
+	if !form.Valid() {
+		// 1. Return 422 UnprocessableEntity for validation failures
+		w.WriteHeader(http.StatusUnprocessableEntity)
+
+		if err := AdminLoginForm(form).Render(ctx, w); err != nil {
+			http.Error(w, "Failed to render template", http.StatusInternalServerError)
+			return
+		}
+
+		return
+	}
+
+	user, err := h.service.ProcessAdminLogin(ctx, form.Email, form.Password)
+	if err != nil {
+		if errors.Is(err, ErrInvalidCredentials) {
+			form.AddError("email", "invalid email or password")
+			form.AddError("password", "invalid email or password")
+
+			w.WriteHeader(http.StatusUnprocessableEntity)
+			if err := AdminLoginForm(form).Render(ctx, w); err != nil {
+				http.Error(w, "Failed to render template", http.StatusInternalServerError)
+				return
+			}
+			return
+		}
+		slog.Error("login failed", "err", err, "path", r.URL.Path)
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
+	if err := h.session.RenewToken(ctx); err != nil {
+		slog.Error("failed to renew session token", "err", err, "path", r.URL.Path)
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+
+	h.session.Put(ctx, "user_id", user.ID)
+	h.session.Put(ctx, "role", user.Role)
+
+	// 5. Send HX-Redirect header for HTMX clients
+	w.Header().Set("HX-Redirect", "/dashboard")
+	w.WriteHeader(http.StatusOK)
 }
 
 func (h *AuthHandler) LoginGoogle(w http.ResponseWriter, r *http.Request) {
@@ -68,7 +131,7 @@ func (h *AuthHandler) CallbackGoogle(w http.ResponseWriter, r *http.Request) {
 	user, err := h.service.AuthenticateGoogleUser(ctx, code)
 	if err != nil {
 		slog.Error("google authentication failed", "err", err)
-		http.Error(w, "Authentication failed", http.StatusUnauthorized)
+		http.Redirect(w, r, "/auth/login", http.StatusSeeOther)
 		return
 	}
 
@@ -91,5 +154,18 @@ func (h *AuthHandler) Logout(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
 		return
 	}
-	http.Redirect(w, r, "/", http.StatusSeeOther)
+
+	// 5. Send HX-Redirect header for HTMX clients
+	w.Header().Set("HX-Redirect", "/auth/login")
+	w.WriteHeader(http.StatusOK)
+}
+
+// Helpers
+func writeJSON(w http.ResponseWriter, status int, data any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+
+	if err := json.NewEncoder(w).Encode(data); err != nil {
+		slog.Error("Failed to encode json response", "err", err)
+	}
 }
