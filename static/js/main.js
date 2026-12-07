@@ -5,3 +5,13 @@ document.addEventListener("htmx:beforeSwap", (event) => {
     event.detail.isError = false;
   }
 });
+
+htmx.on("htmx:afterSettle", (event) => {
+  if (event.detail.boosted) {
+      const nav = document.getElementById("nav")
+      if (nav) {
+      Alpine.destroyTree(nav)
+      Alpine.initTree(nav)
+    }
+  }
+})
