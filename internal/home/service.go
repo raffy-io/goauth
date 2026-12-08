@@ -6,7 +6,7 @@ type HomeService struct {
 	queries *db.Queries
 }
 
-func NewHomeService(queries db.Queries)*HomeService{
+func NewHomeService(queries db.Queries) *HomeService {
 	return &HomeService{
 		queries: &queries,
 	}

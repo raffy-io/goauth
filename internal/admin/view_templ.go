@@ -11,7 +11,7 @@ import templruntime "github.com/a-h/templ/runtime"
 
 import "github.com/raffy-io/goauth/internal/db"
 
-func AdminDashboard(title string, user db.User, loggedIn bool) templ.Component {
+func AdminDashboard(title string, user db.User, loggedIn bool, path string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -45,7 +45,7 @@ func AdminDashboard(title string, user db.User, loggedIn bool) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = AdminNav(loggedIn).Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = AdminNav(loggedIn, path).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -70,7 +70,7 @@ func AdminDashboard(title string, user db.User, loggedIn bool) templ.Component {
 	})
 }
 
-func AdminNav(loggedIn bool) templ.Component {
+func AdminNav(loggedIn bool, path string) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -87,37 +87,154 @@ func AdminNav(loggedIn bool) templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "<nav x-data=\"{open : false}\" class=\"bg-white px-6 md:px-12 lg:px-24 xl:px-40 py-4 flex items-center justify-between relative\"><h5 class=\"capitalize text-lg font-black\">logo</h5><!-- Desktop Nav Items --><div class=\"capitalize hidden md:flex items-center bg-zinc-50 border border-zinc-200 rounded-full px-1 py-1 gap-2\"><a href=\"#\" class=\"px-4 py-1.5 rounded-full text-sm transition-colors text-zinc-500 hover:text-zinc-400\">dashboard</a> <a href=\"#\" class=\"px-4 py-1.5 rounded-full text-sm transition-colors text-zinc-500 hover:text-zinc-400\">pages</a> <a href=\"#\" class=\"px-4 py-1.5 rounded-full text-sm transition-colors text-zinc-500 hover:text-zinc-400\">profile</a></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "<nav id=\"admin-nav\" x-data=\"{open : false}\" @click.outside=\"open = false\" class=\"bg-white px-6 md:px-12 lg:px-24 xl:px-40 py-4 flex items-center justify-between relative\"><h5 class=\"capitalize text-lg font-black\"><a href=\"/home\">logo</a></h5><!-- Desktop Nav Items --><div class=\"capitalize hidden md:flex items-center bg-zinc-50 border border-zinc-200 rounded-full px-1 py-1 gap-2\">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = navPill("/admin/dashboard", "dashboard", path == "/admin/dashboard").Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = navPill("/admin/pages", "pages", path == "/admin/pages").Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = navPill("/admin/profile", "profile", path == "/admin/profile").Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "</div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if loggedIn {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "<form class=\"hidden md:flex\" hx-delete=\"/auth/logout\"><button type=\"submit\" class=\"capitalize text-xs px-5 py-1 cursor-pointer rounded-md bg-gray-600 text-white transition hover:bg-gray-700\">logout</button></form>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "<form class=\"hidden md:flex\" hx-delete=\"/auth/logout\"><button type=\"submit\" class=\"capitalize text-xs px-5 py-1 cursor-pointer rounded-md bg-gray-600 text-white transition hover:bg-gray-700\">logout</button></form>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "<a href=\"/auth/login\" hx-boost=\"false\" class=\"hidden md:flex capitalize text-xs px-5 py-1 cursor-pointer rounded-md bg-gray-600 text-white transition hover:bg-gray-700\">login</a>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<a href=\"/auth/login\" hx-boost=\"false\" class=\"hidden md:flex capitalize text-xs px-5 py-1 cursor-pointer rounded-md bg-gray-600 text-white transition hover:bg-gray-700\">login</a>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<!-- Mobile Hamburger --><button id=\"hamburger\" @click=\"open = !open\" class=\"md:hidden flex flex-col gap-1.5 cursor-pointer bg-transparent border-0 p-1\"><span id=\"bar1\" class=\"block w-6 h-0.5 bg-zinc-800 transition-transform\" :class=\"open ? 'rotate-45 translate-y-2':''\"></span> <span id=\"bar2\" class=\"block w-6 h-0.5 bg-zinc-800 transition-opacity\" :class=\"open ? 'opacity-0':''\"></span> <span id=\"bar3\" class=\"block w-6 h-0.5 bg-zinc-800 transition-transform\" :class=\"open ? '-rotate-45 -translate-y-2':''\"></span></button><!-- Mobile Menu --><div id=\"mobileMenu\" x-cloak x-show=\"open\" class=\"capitalize flex absolute top-full left-0 w-full bg-white border-t border-zinc-200 flex-col p-5 gap-1 md:hidden z-50\" x-transition.opacity.duration.300ms><a href=\"#\" class=\"block px-4 py-2.5 rounded-lg text-sm text-zinc-500 hover:bg-zinc-50\">dashboard</a> <a href=\"#\" class=\"block px-4 py-2.5 rounded-lg text-sm text-zinc-500 hover:bg-zinc-50\">pages</a> <a href=\"#\" class=\"block px-4 py-2.5 rounded-lg text-sm text-zinc-500 hover:bg-zinc-50\">profile</a> ")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<!-- Mobile Hamburger --><button id=\"hamburger\" @click=\"open = !open\" class=\"md:hidden flex flex-col gap-1.5 cursor-pointer bg-transparent border-0 p-1\"><span id=\"bar1\" class=\"block w-6 h-0.5 bg-zinc-800 transition-transform\" :class=\"open ? 'rotate-45 translate-y-2':''\"></span> <span id=\"bar2\" class=\"block w-6 h-0.5 bg-zinc-800 transition-opacity\" :class=\"open ? 'opacity-0':''\"></span> <span id=\"bar3\" class=\"block w-6 h-0.5 bg-zinc-800 transition-transform\" :class=\"open ? '-rotate-45 -translate-y-2':''\"></span></button><!-- Mobile Menu --><div id=\"mobileMenu\" x-cloak x-show=\"open\" class=\"capitalize flex flex-col items-start absolute top-full left-0 w-full bg-white border-t border-zinc-200 p-5 gap-1 md:hidden z-50\" x-transition.opacity.duration.300ms @click.outside=\"open = false\">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = navPill("/admin/dashboard", "dashboard", path == "/admin/dashboard").Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = navPill("/admin/pages", "pages", path == "/admin/pages").Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = navPill("/admin/profile", "profile", path == "/admin/profile").Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if loggedIn {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<form hx-delete=\"/auth/logout\"><button type=\"submit\" class=\"capitalize text-xs px-5 py-1 cursor-pointer rounded-md bg-gray-600 text-white transition hover:bg-gray-700\">logout</button></form>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "<form hx-delete=\"/auth/logout\"><button type=\"submit\" class=\"capitalize text-xs px-5 py-1 cursor-pointer rounded-md bg-gray-600 text-white transition hover:bg-gray-700\">logout</button></form>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "<a href=\"/auth/login\" hx-boost=\"false\" class=\"flex self-start capitalize text-xs px-5 py-1 cursor-pointer rounded-md bg-gray-600 text-white transition hover:bg-gray-700\">login</a>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<a href=\"/auth/login\" hx-boost=\"false\" class=\"flex self-start capitalize text-xs px-5 py-1 cursor-pointer rounded-md bg-gray-600 text-white transition hover:bg-gray-700\">login</a>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "</div></nav>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "</div></nav>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		return nil
+	})
+}
+
+func navPill(href, label string, active bool) templ.Component {
+	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
+		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
+		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
+			return templ_7745c5c3_CtxErr
+		}
+		templ_7745c5c3_Buffer, templ_7745c5c3_IsBuffer := templruntime.GetBuffer(templ_7745c5c3_W)
+		if !templ_7745c5c3_IsBuffer {
+			defer func() {
+				templ_7745c5c3_BufErr := templruntime.ReleaseBuffer(templ_7745c5c3_Buffer)
+				if templ_7745c5c3_Err == nil {
+					templ_7745c5c3_Err = templ_7745c5c3_BufErr
+				}
+			}()
+		}
+		ctx = templ.InitializeContext(ctx)
+		ctx = templ.ClearChildren(ctx)
+		{
+			templ_7745c5c3_ElementWriter := templ_7745c5c3_Buffer
+			templ_7745c5c3_Buffer := templ.GetBuffer()
+			var templ_7745c5c3_ElementScripts []templ.ComponentScript
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "<a href=\"")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var6 string
+			templ_7745c5c3_Var6, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.SafeURL(href)).ResolveURL(ctx)
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/admin/view.templ`, Line: 107, Col: 28}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var6)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "\" class=\"")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var7 = []any{"px-4 py-1.5 rounded-full text-sm transition-colors",
+				templ.KV("bg-white border border-zinc-200 font-medium text-zinc-800 hover:text-zinc-600", active),
+			}
+			templ_7745c5c3_Err = templ.RenderCSSItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_Var7...)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			var templ_7745c5c3_Var8 string
+			templ_7745c5c3_Var8, templ_7745c5c3_Err = templruntime.NewAttributeExpression(templ.CSSClasses(templ_7745c5c3_Var7).String()).Resolve(ctx)
+			if templ_7745c5c3_Err != nil {
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/admin/view.templ`, Line: 1, Col: 0}
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var8)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "\"")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ_7745c5c3_Err = templ.RenderScriptItems(ctx, templ_7745c5c3_ElementWriter, templ_7745c5c3_ElementScripts...)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteTo(templ_7745c5c3_ElementWriter)
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			templ.ReleaseBuffer(templ_7745c5c3_Buffer)
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, ">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var9 string
+		templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(label)
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/admin/view.templ`, Line: 113, Col: 9}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, "</a>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

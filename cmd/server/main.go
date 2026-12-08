@@ -113,18 +113,18 @@ func main() {
 		configureRateLimiter(r) // Rate limiter
 		r.Use(sessionManager.LoadAndSave)
 
-		r.Get("/",func(w http.ResponseWriter, r *http.Request) {
-			http.Redirect(w,r,"/home",http.StatusTemporaryRedirect)
+		r.Get("/", func(w http.ResponseWriter, r *http.Request) {
+			http.Redirect(w, r, "/home", http.StatusFound)
 		})
 
-		r.Mount("/home",home.HomepageRoutes(queries,sessionManager))
+		r.Mount("/home", home.HomepageRoutes(queries, sessionManager))
 		r.Mount("/auth", auth.AuthRoutes(queries, sessionManager, googleOAuth))
 
 		// Protected routes
 		authMW := &mdl.Auth{
 			Sessions:  sessionManager,
-			LoginPath: "/auth/login",
-			HomePath:  "/",
+			LoginPath: "/auth/google/login",
+			HomePath:  "/home",
 		}
 
 		r.Group(func(r chi.Router) {

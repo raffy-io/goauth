@@ -67,19 +67,3 @@ templ AdminLoginForm(form *AdminForm) {
 		</form>
 	</div>
 }
-
-templ UserLogin() {
-	<section class="flex items-center justify-center w-full px-4 min-h-dvh">
-		@UserLoginForm()
-	</section>
-}
-
-templ UserLoginForm() {
-	<div
-		class="flex flex-col items-center justify-center"
-	>
-		<h1 class="font-semibold text-4xl capitalize">Welcome back</h1>
-		<p class="mb-4 text-gray-500 text-xs capitalize">please sign in with google account</p>
-		<a href="/auth/google/login" hx-boost="false" class="flex items-center justify-center capitalize py-3 px-6 w-full cursor-pointer rounded-md bg-gray-600 text-white transition hover:bg-gray-700">continue with google</a>
-	</div>
-}

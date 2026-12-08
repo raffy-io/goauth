@@ -7,7 +7,7 @@ import (
 	"net/http"
 
 	"github.com/alexedwards/scs/v2"
-	"github.com/raffy-io/goauth/internal/layout"
+	"github.com/raffy-io/goauth/internal/renderer"
 )
 
 const (
@@ -18,12 +18,14 @@ const (
 type AuthHandler struct {
 	session *scs.SessionManager
 	service *AuthService
+	renderer *renderer.Renderer
 }
 
-func NewAuthHandler(session *scs.SessionManager, service *AuthService) *AuthHandler {
+func NewAuthHandler(session *scs.SessionManager, service *AuthService,renderer *renderer.Renderer) *AuthHandler {
 	return &AuthHandler{
 		session: session,
 		service: service,
+		renderer: renderer,
 	}
 }
 
@@ -33,20 +35,6 @@ func (h *AuthHandler) ServeAdminLogin(w http.ResponseWriter, r *http.Request) {
 	form := NewAdminForm("", "")
 	component := AdminLogin(form)
 	if err := component.Render(ctx, w); err != nil {
-		http.Error(w, "Failed to render template", http.StatusInternalServerError)
-		return
-	}
-}
-
-func (h *AuthHandler) ServeUserLogin(w http.ResponseWriter, r *http.Request) {
-	ctx := r.Context()
-
-	userID := h.session.GetInt64(r.Context(), "user_id") // returns 0 if missing or no session data
-	loggedIn := userID > 0
-
-	component := UserLogin()
-	layout := layout.BaseLayout("Login", component, loggedIn)
-	if err := layout.Render(ctx, w); err != nil {
 		http.Error(w, "Failed to render template", http.StatusInternalServerError)
 		return
 	}
