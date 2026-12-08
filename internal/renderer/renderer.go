@@ -24,8 +24,10 @@ func (rd *Renderer) Page(w http.ResponseWriter, r *http.Request, title string, c
 	loggedIn := userID > 0
 	path := r.URL.Path
 
+	role := rd.session.GetString(r.Context(),"role")
+
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	layout := layout.BaseLayout(title, component, loggedIn, path)
+	layout := layout.BaseLayout(title, component, loggedIn, path,role)
 	return layout.Render(r.Context(), w)
 
 	

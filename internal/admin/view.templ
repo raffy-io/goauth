@@ -45,7 +45,7 @@ templ AdminNav(loggedIn bool, path string) {
 		>
 			@navPill("/admin/dashboard", "dashboard", path == "/admin/dashboard")
 			@navPill("/admin/pages", "pages", path == "/admin/pages")
-			@navPill("/admin/profile", "profile", path == "/admin/profile")
+			@navPill("/admin/settings", "settings", path == "/admin/settings")
 		</div>
 		if loggedIn {
 			<form
@@ -81,7 +81,7 @@ templ AdminNav(loggedIn bool, path string) {
 		>
 			@navPill("/admin/dashboard", "dashboard", path == "/admin/dashboard")
 			@navPill("/admin/pages", "pages", path == "/admin/pages")
-			@navPill("/admin/profile", "profile", path == "/admin/profile")
+			@navPill("/admin/settings", "settings", path == "/admin/settings")
 			if loggedIn {
 				<form
 					hx-delete="/auth/logout"

@@ -1,6 +1,6 @@
 package component
 
-templ Navbar(loggedIn bool, path string) {
+templ Navbar(loggedIn bool, path string, role string) {
 	<nav
 		id="nav"
 		x-data="{open : false}"
@@ -17,6 +17,9 @@ templ Navbar(loggedIn bool, path string) {
 			@navPill("/products", "products", path == "/products")
 			@navPill("/orders", "order", path == "/orders")
 			@navPill("/user/dashboard", "profile", path == "/user/dashboard")
+			if role == "admin" {
+				@navPill("/admin/dashboard", "admin", path == "/admin/dashboard")
+			}
 		</div>
 		if loggedIn {
 			<form
@@ -53,6 +56,9 @@ templ Navbar(loggedIn bool, path string) {
 			@navPill("/products", "products", path == "/products")
 			@navPill("/orders", "order", path == "/orders")
 			@navPill("/user/dashboard", "profile", path == "/user/dashboard")
+			if role == "admin" {
+				@navPill("/admin/dashboard", "admin", path == "/admin/dashboard")
+			}
 			if loggedIn {
 				<form
 					hx-delete="/auth/logout"

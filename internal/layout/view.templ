@@ -2,7 +2,7 @@ package layout
 
 import "github.com/raffy-io/goauth/internal/component"
 
-templ BaseLayout(title string, contents templ.Component, loggedIn bool, path string) {
+templ BaseLayout(title string, contents templ.Component, loggedIn bool, path string, role string) {
 	<!DOCTYPE html>
 	<html lang="en">
 		<head>
@@ -17,7 +17,7 @@ templ BaseLayout(title string, contents templ.Component, loggedIn bool, path str
 		</head>
 		<body hx-boost="true">
 			<header>
-				@component.Navbar(loggedIn, path)
+				@component.Navbar(loggedIn, path, role)
 			</header>
 			<main>
 				@contents

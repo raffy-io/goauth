@@ -99,7 +99,7 @@ func AdminNav(loggedIn bool, path string) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = navPill("/admin/profile", "profile", path == "/admin/profile").Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = navPill("/admin/settings", "settings", path == "/admin/settings").Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -130,7 +130,7 @@ func AdminNav(loggedIn bool, path string) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = navPill("/admin/profile", "profile", path == "/admin/profile").Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = navPill("/admin/settings", "settings", path == "/admin/settings").Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
